@@ -1,170 +1,114 @@
-# 🏛️ Smart Citizen Service Agent
-
-> An Agentic AI virtual assistant that helps citizens navigate U.S. government
-> benefits and welfare programs — built with **FastAPI**, **LangGraph**, and **React**.
+# Smart Citizen Service Agent
 
 ---
 
-## ✨ Features
+## The Problem
 
-| Feature | Description |
+Millions of Americans struggle to access government benefits they're entitled to — programs like SNAP (food assistance), Unemployment Insurance, and Section 8 housing. The process is fragmented across dozens of agencies, buried in jargon-heavy websites, and requires citizens to know the right questions to ask before they can even get started.
+
+This matters because a missed benefit isn't just an inconvenience — it can mean food insecurity, housing instability, or financial ruin. Studies show that billions of dollars in eligible benefits go unclaimed each year simply because people don't know they qualify or don't know how to apply.
+
+---
+
+## User Target
+
+**Who:** Low-to-moderate income individuals and families navigating a sudden life change — job loss, housing crisis, or financial hardship.
+
+**Pain points:**
+- Don't know which programs they're eligible for
+- Overwhelmed by complex government websites and eligibility rules
+- No single place to get a straight answer across multiple programs
+- Can't afford professional guidance (lawyers, social workers)
+
+**Why current solutions fall short:**  
+Government websites are siloed by agency and require users to already know which program to look for. Generic chatbots lack the domain knowledge to give accurate, personalized eligibility guidance. Human caseworkers are under-resourced and have long wait times.
+
+---
+
+## The Solution
+
+A conversational AI agent that acts as a knowledgeable, compassionate guide — helping citizens figure out which government benefits they may qualify for in plain English, in one conversation.
+
+The citizen describes their situation (income, household size, work history), and the agent:
+1. Checks eligibility across SNAP, Unemployment Insurance, and Section 8 housing in real time
+2. Explains the results in simple, actionable language
+3. Suggests follow-up questions to uncover additional assistance
+
+The agent uses a **ReAct (Reason + Act)** loop — it reasons about what the citizen needs, calls the right eligibility tools, then synthesizes the results into a clear, compassionate response. Conversational memory keeps context across the session so citizens don't have to repeat themselves.
+
+---
+
+## Architectural Diagram
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                     Citizen (Browser)                   │
+│                   React Chat Interface                  │
+└───────────────────────────┬─────────────────────────────┘
+                            │  HTTP POST /api/chat
+                            ▼
+┌─────────────────────────────────────────────────────────┐
+│                  FastAPI Backend                         │
+│              (chat route + CORS guard)                  │
+└───────────────────────────┬─────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────┐
+│            LangGraph ReAct Agent (GPT-4o)               │
+│                                                         │
+│   1. REASON  — LLM reads citizen message + history      │
+│   2. ACT     — calls one or more eligibility tools      │
+│   3. OBSERVE — LLM reads tool results                   │
+│   4. RESPOND — returns plain-language reply             │
+│                                                         │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │                 Eligibility Tools                │   │
+│  │  • check_snap_eligibility      (FPL thresholds)  │   │
+│  │  • check_unemployment_eligibility (work history) │   │
+│  │  • check_housing_eligibility   (AMI thresholds)  │   │
+│  │  • get_benefit_overview        (plain summaries) │   │
+│  └──────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────┘
+```
+
+**Responsible AI safeguards:**
+
+| Concern | How it's addressed |
 |---|---|
-| 🤖 **LangGraph ReAct Agent** | Multi-step reasoning with tool-calling loop |
-| 🍽️ **SNAP Eligibility Check** | Food assistance based on FPL thresholds |
-| 💼 **Unemployment Insurance** | UI eligibility based on work history & separation reason |
-| 🏠 **Section 8 / Housing Voucher** | Housing assistance based on AMI thresholds |
-| 💬 **Conversational Memory** | Context maintained across a session |
-| ⚡ **Suggested Follow-ups** | Dynamically generated contextual action chips |
-| 📱 **Responsive Chat UI** | Clean, accessible React interface |
+| Accuracy | Eligibility logic is rule-based (FPL / AMI thresholds), not generated — the LLM only summarizes, never invents numbers |
+| No legal advice | Every response includes a disclaimer directing citizens to official agencies for final determinations |
+| Privacy | No personally identifiable information is stored; session data lives only in memory for the duration of the conversation |
+| Transparency | Citizens are always told they're speaking with an AI assistant |
 
 ---
 
-## 🗂️ Project Structure
-
-```
-smart-citizen-agent/
-├── backend/
-│   ├── app/
-│   │   ├── agents/
-│   │   │   └── citizen_agent.py    # LangGraph agent graph + run_agent()
-│   │   ├── tools/
-│   │   │   ├── citizen_tools.py    # LangChain @tool definitions
-│   │   │   └── benefit_data.py     # FPL, SNAP, benefit lookup data
-│   │   ├── models/
-│   │   │   └── schemas.py          # Pydantic request/response models
-│   │   ├── routes/
-│   │   │   ├── chat.py             # POST /api/chat
-│   │   │   └── health.py           # GET /api/health
-│   │   └── main.py                 # FastAPI app + CORS
-│   ├── tests/
-│   │   └── test_tools.py           # Unit tests (no LLM required)
-│   ├── run.py                      # Uvicorn entry point
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ChatMessage.tsx     # Message bubble component
-│   │   │   └── ChatMessage.css
-│   │   ├── hooks/
-│   │   │   └── useChat.ts          # Chat state management hook
-│   │   ├── services/
-│   │   │   └── api.ts              # API client
-│   │   ├── App.tsx                 # Main app component
-│   │   ├── App.css
-│   │   └── index.tsx
-│   ├── public/
-│   │   └── index.html
-│   └── package.json
-├── docker-compose.yml
-└── README.md
-```
-
----
-
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
-
 - Python 3.11+
 - Node.js 18+
-- An OpenAI API key (GPT-4o recommended)
+- OpenAI API key
 
-### 1. Backend
-
+### Backend
 ```bash
 cd backend
-
-# Install dependencies
 pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
-
-# Start the API server
-python run.py
-# → http://localhost:8000
-# → Swagger docs: http://localhost:8000/docs
+cp .env.example .env   # add your OPENAI_API_KEY
+python run.py          # → http://localhost:8000
 ```
 
-### 2. Frontend
-
+### Frontend
 ```bash
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start the dev server
-npm start
-# → http://localhost:3000
+npm start              # → http://localhost:3000
 ```
 
-### 3. Run Tests
-
+### Docker (optional)
 ```bash
-cd backend
-pytest
-```
-
----
-
-## 🐳 Docker Compose
-
-```bash
-# From project root
 docker-compose up --build
 ```
 
-Starts both backend (`:8000`) and frontend (`:3000`).
-
 ---
 
-## 🧠 Architecture
-
-```
-User (Browser)
-     │  HTTP POST /api/chat
-     ▼
-FastAPI (chat.py route)
-     │
-     ▼
-LangGraph ReAct Agent (citizen_agent.py)
-     │
-     ├─► check_snap_eligibility       (FPL + SNAP allotment logic)
-     ├─► check_unemployment_eligibility (work history heuristics)
-     ├─► check_housing_assistance_eligibility (AMI thresholds)
-     └─► get_benefit_overview          (plain-language summaries)
-           │
-           ▼
-     Tool results injected back into agent
-           │
-           ▼
-     Final natural-language response → citizen
-```
-
-The agent uses a **ReAct (Reason + Act)** loop via LangGraph:
-1. **Reason** — LLM decides which tool(s) to call based on the citizen's question
-2. **Act** — Tools run and return structured results
-3. **Observe** — LLM synthesizes results into a compassionate, actionable reply
-4. **Loop** — Repeats until no more tool calls are needed
-
----
-
-## 🔐 Configuration
-
-| Variable | Default | Description |
-|---|---|---|
-| `OPENAI_API_KEY` | — | **Required.** Your OpenAI API key |
-| `OPENAI_MODEL` | `gpt-4o` | LLM model to use |
-| `APP_ENV` | `development` | Environment name |
-| `CORS_ORIGINS` | `http://localhost:3000` | Allowed frontend origins |
-
----
-
-## ⚠️ Disclaimer
-
-This assistant provides **informational guidance only** — not legal or financial advice.
-Actual eligibility is determined by the relevant government agency. Always direct
-citizens to [benefits.gov](https://www.benefits.gov) or their local office for official determinations.
+> **Disclaimer:** This assistant provides informational guidance only — not legal or financial advice. Actual eligibility is determined by the relevant government agency. Always direct citizens to [benefits.gov](https://www.benefits.gov) or their local office for official determinations.
