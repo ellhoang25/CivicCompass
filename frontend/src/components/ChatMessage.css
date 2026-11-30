@@ -1,3 +1,5 @@
+/* ChatMessage component styles */
+
 .message-row {
   display: flex;
   align-items: flex-end;
@@ -51,6 +53,10 @@
   line-height: 1.5;
 }
 
+.message-markdown-wrapper {
+  display: contents;
+}
+
 .message-markdown {
   font-size: 15px;
   line-height: 1.6;
@@ -74,6 +80,11 @@
   font-weight: 600;
 }
 
+.message-markdown a {
+  color: #1a73e8;
+  text-decoration: underline;
+}
+
 .message-time {
   display: block;
   font-size: 11px;
@@ -84,4 +95,20 @@
 
 .message-bubble--user .message-time {
   color: rgba(255, 255, 255, 0.7);
+}
+
+/* Streaming cursor */
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #1a73e8;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink-cursor 0.8s step-start infinite;
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
 }

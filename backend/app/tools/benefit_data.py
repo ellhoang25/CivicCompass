@@ -43,6 +43,33 @@ def get_snap_max(household_size: int) -> int:
     return SNAP_MAX_ALLOTMENT[8] + (household_size - 8) * SNAP_ADDITIONAL_PERSON
 
 
+# ── Medicaid FPL thresholds (2024, as % of FPL) ─────────────────
+# Varies by state/category; using federal ACA minimums as a baseline
+MEDICAID_FPL_LIMITS = {
+    "children":           133,   # up to 133% FPL (ACA minimum; most states higher)
+    "pregnant":           138,   # 138% FPL under ACA
+    "adults":             138,   # ACA expansion states (38 states + DC)
+    "elderly_disabled":   74,    # SSI/Medicare Savings Programs proxy
+}
+
+# WIC income limit: 185% FPL
+WIC_FPL_LIMIT = 185
+
+# Veterans service-connected disability ratings (% → monthly compensation 2024)
+VA_DISABILITY_RATES = {
+    10:  175,
+    20:  346,
+    30:  536,
+    40:  772,
+    50: 1102,
+    60: 1395,
+    70: 1759,
+    80: 2044,
+    90: 2297,
+    100: 3737,
+}
+
+
 BENEFIT_INFO = {
     "unemployment": {
         "name": "Unemployment Insurance (UI)",
@@ -109,5 +136,91 @@ BENEFIT_INFO = {
         ],
         "avg_benefit": "Varies by household size and income",
         "max_duration": "Ongoing while eligible; must recertify periodically",
+    },
+    "medicaid": {
+        "name": "Medicaid",
+        "description": "Free or low-cost health coverage for low-income adults, children, pregnant women, elderly adults, and people with disabilities.",
+        "eligibility_notes": "Income limits vary by state and household category. Under the ACA, most adults up to 138% FPL qualify in expansion states.",
+        "required_documents": [
+            "Proof of identity (driver's license or state ID)",
+            "Social Security Number",
+            "Proof of residency",
+            "Proof of income (pay stubs, tax returns, benefit letters)",
+            "Immigration status documents (if applicable)",
+            "Proof of disability (if applying on disability basis)",
+        ],
+        "next_steps": [
+            "Apply at healthcare.gov or your state's Medicaid portal",
+            "You can also apply in person at your local Medicaid or SNAP office",
+            "Coverage can start the first day of the month you apply",
+            "Renew your coverage annually",
+        ],
+        "avg_benefit": "Full medical coverage — no or low premiums, copays, and deductibles",
+        "max_duration": "Ongoing while eligible; must renew annually",
+        "apply_url": "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
+    },
+    "chip": {
+        "name": "Children's Health Insurance Program (CHIP)",
+        "description": "Low-cost health coverage for children in families that earn too much to qualify for Medicaid but cannot afford private insurance.",
+        "eligibility_notes": "Available for children under 19. Income limits typically 200–300% FPL depending on state.",
+        "required_documents": [
+            "Child's birth certificate",
+            "Social Security Number for child",
+            "Proof of residency",
+            "Proof of household income",
+            "Proof of citizenship or immigration status",
+        ],
+        "next_steps": [
+            "Apply at healthcare.gov or your state's CHIP portal",
+            "Coverage can begin immediately upon approval",
+            "Annual renewal required",
+        ],
+        "avg_benefit": "Comprehensive health coverage with low premiums (under $50/month in most states)",
+        "max_duration": "Until child turns 19, while income-eligible",
+        "apply_url": "https://www.healthcare.gov/medicaid-chip/childrens-health-insurance-program/",
+    },
+    "wic": {
+        "name": "WIC (Women, Infants, and Children)",
+        "description": "Federal nutrition program providing healthy food, nutrition education, breastfeeding support, and healthcare referrals.",
+        "eligibility_notes": "Available to pregnant women, postpartum women (up to 6 months), breastfeeding women (up to 1 year), infants (up to 1 year), and children up to age 5. Income limit is 185% FPL.",
+        "required_documents": [
+            "Proof of identity",
+            "Proof of residency",
+            "Proof of income or participation in Medicaid/SNAP/TANF",
+            "Proof of pregnancy or child's birth certificate",
+            "Medical records or doctor referral (sometimes requested)",
+        ],
+        "next_steps": [
+            "Find your local WIC agency at fns.usda.gov/wic/contact-wic",
+            "Schedule an appointment for a nutrition assessment",
+            "Receive WIC food benefits (EBT-style card or vouchers)",
+            "Recertify every 6–12 months depending on category",
+        ],
+        "avg_benefit": "$50–$100/month in food benefits plus nutrition services",
+        "max_duration": "Until child turns 5 (varies by category)",
+        "apply_url": "https://www.fns.usda.gov/wic/wic-how-apply",
+    },
+    "veterans": {
+        "name": "Veterans Benefits (VA)",
+        "description": "A range of federal benefits for veterans including health care, disability compensation, education (GI Bill), home loans, and pension programs.",
+        "eligibility_notes": "Must have served in active military, naval, or air service and have been discharged under conditions other than dishonorable.",
+        "required_documents": [
+            "DD-214 (Certificate of Release or Discharge from Active Duty)",
+            "Social Security Number",
+            "Proof of identity",
+            "Medical records (for disability claims)",
+            "Service records",
+            "Financial information (for pension/needs-based benefits)",
+        ],
+        "next_steps": [
+            "Create or log into your VA.gov account at va.gov",
+            "File a disability claim online at va.gov/disability",
+            "Apply for VA health care at va.gov/health-care",
+            "Contact your local VA Regional Office for assistance",
+            "Consider connecting with a Veterans Service Organization (VSO) for free help",
+        ],
+        "avg_benefit": "Varies widely: $175–$3,737+/month for disability; free/low-cost VA health care",
+        "max_duration": "Lifetime for most benefits while eligibility criteria are met",
+        "apply_url": "https://www.va.gov/apply-for-benefits/",
     },
 }

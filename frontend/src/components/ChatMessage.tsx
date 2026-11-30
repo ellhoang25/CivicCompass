@@ -9,6 +9,8 @@ interface Props {
 
 export const ChatMessageBubble: React.FC<Props> = ({ message }) => {
   const isUser = message.role === 'user';
+  const isStreaming = message.isStreaming ?? false;
+
   return (
     <div className={`message-row ${isUser ? 'message-row--user' : 'message-row--assistant'}`}>
       {!isUser && (
@@ -20,11 +22,18 @@ export const ChatMessageBubble: React.FC<Props> = ({ message }) => {
         {isUser ? (
           <p className="message-text">{message.content}</p>
         ) : (
-          <ReactMarkdown className="message-markdown">{message.content}</ReactMarkdown>
+          <div className="message-markdown-wrapper">
+            {message.content ? (
+              <ReactMarkdown className="message-markdown">{message.content}</ReactMarkdown>
+            ) : null}
+            {isStreaming && <span className="streaming-cursor" aria-hidden="true" />}
+          </div>
         )}
-        <span className="message-time">
-          {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-        </span>
+        {!isStreaming && (
+          <span className="message-time">
+            {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        )}
       </div>
       {isUser && (
         <div className="message-avatar message-avatar--user" aria-label="You">

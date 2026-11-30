@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef } from 'react';
-import { sendMessage, generateSessionId } from '../services/api';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { streamMessage, generateSessionId } from '../services/api';
 import type { ChatMessage } from '../services/api';
 
 export interface Message {
@@ -7,63 +7,162 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  isStreaming?: boolean;
+}
+
+const STORAGE_KEY = 'citizen_agent_session';
+
+interface PersistedSession {
+  sessionId: string;
+  messages: Array<Omit<Message, 'timestamp'> & { timestamp: string }>;
+}
+
+function loadSession(): { sessionId: string | null; messages: Message[] } {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { sessionId: null, messages: [] };
+    const parsed: PersistedSession = JSON.parse(raw);
+    return {
+      sessionId: parsed.sessionId,
+      messages: parsed.messages.map((m) => ({
+        ...m,
+        timestamp: new Date(m.timestamp),
+      })),
+    };
+  } catch {
+    return { sessionId: null, messages: [] };
+  }
+}
+
+function saveSession(sessionId: string, messages: Message[]) {
+  try {
+    const data: PersistedSession = {
+      sessionId,
+      messages: messages.map((m) => ({
+        ...m,
+        timestamp: m.timestamp.toISOString(),
+        isStreaming: false,
+      })),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // localStorage quota exceeded or unavailable — fail silently
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem(STORAGE_KEY);
 }
 
 export function useChat() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const restored = loadSession();
+  const [messages, setMessages] = useState<Message[]>(restored.messages);
   const [isLoading, setIsLoading] = useState(false);
   const [suggestedActions, setSuggestedActions] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const sessionIdRef = useRef<string | null>(null);
+  const sessionIdRef = useRef<string>(restored.sessionId ?? generateSessionId());
+  const streamAbortRef = useRef<AbortController | null>(null);
 
-  const addMessage = useCallback((role: 'user' | 'assistant', content: string): Message => {
+  // Persist to localStorage whenever messages change (skip streaming messages)
+  useEffect(() => {
+    const stable = messages.filter((m) => !m.isStreaming);
+    if (stable.length > 0) {
+      saveSession(sessionIdRef.current, stable);
+    }
+  }, [messages]);
+
+  const addMessage = useCallback((role: 'user' | 'assistant', content: string, streaming = false): string => {
+    const id = `${Date.now()}-${Math.random()}`;
     const msg: Message = {
-      id: `${Date.now()}-${Math.random()}`,
+      id,
       role,
       content,
       timestamp: new Date(),
+      isStreaming: streaming,
     };
     setMessages((prev) => [...prev, msg]);
-    return msg;
+    return id;
+  }, []);
+
+  const updateMessage = useCallback((id: string, content: string, streaming: boolean) => {
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, content, isStreaming: streaming } : m))
+    );
   }, []);
 
   const send = useCallback(
-    async (userInput: string) => {
+    (userInput: string) => {
       if (!userInput.trim() || isLoading) return;
       setError(null);
+      setSuggestedActions([]);
 
       addMessage('user', userInput);
       setIsLoading(true);
-      setSuggestedActions([]);
 
-      // Build history from current messages (excluding the one just added)
+      // Build history from current messages
       const history: ChatMessage[] = messages.map((m) => ({
         role: m.role,
         content: m.content,
       }));
 
-      try {
-        const data = await sendMessage(userInput, sessionIdRef.current, history);
-        sessionIdRef.current = data.session_id;
-        addMessage('assistant', data.reply);
-        setSuggestedActions(data.suggested_actions || []);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Something went wrong.';
-        setError(msg);
-        addMessage('assistant', `⚠️ Sorry, I encountered an issue: ${msg}. Please try again.`);
-      } finally {
-        setIsLoading(false);
-      }
+      // Add a placeholder assistant message that will stream into
+      const assistantId = addMessage('assistant', '', true);
+
+      streamAbortRef.current = streamMessage(
+        userInput,
+        sessionIdRef.current,
+        history,
+        {
+          onToken(token) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? { ...m, content: m.content + token, isStreaming: true }
+                  : m
+              )
+            );
+          },
+          onActions(actions) {
+            setSuggestedActions(actions);
+          },
+          onDone(newSessionId) {
+            if (newSessionId) sessionIdRef.current = newSessionId;
+            updateMessage(assistantId, '', false);
+            // updateMessage with false marks streaming done; actual content is already in state
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, isStreaming: false } : m
+              )
+            );
+            setIsLoading(false);
+          },
+          onError(message) {
+            const friendlyMsg = `⚠️ ${message}`;
+            setError(message);
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? { ...m, content: friendlyMsg, isStreaming: false }
+                  : m
+              )
+            );
+            setIsLoading(false);
+          },
+        }
+      );
     },
-    [messages, isLoading, addMessage]
+    [messages, isLoading, addMessage, updateMessage]
   );
 
   const reset = useCallback(() => {
+    // Cancel any in-flight stream
+    streamAbortRef.current?.abort();
     setMessages([]);
     setSuggestedActions([]);
     setError(null);
     setIsLoading(false);
     sessionIdRef.current = generateSessionId();
+    clearSession();
   }, []);
 
   return { messages, isLoading, suggestedActions, error, send, reset };
