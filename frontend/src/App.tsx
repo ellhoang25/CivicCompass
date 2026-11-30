@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { ExplorePrograms } from './components/ExplorePrograms';
 import { CommunityResources } from './components/CommunityResources';
-import { Dashboard } from './components/Dashboard';
 import './App.css';
 
-type Tab = 'chat' | 'explore' | 'community' | 'dashboard';
+type Tab = 'chat' | 'explore' | 'community';
 
 const TABS: { id: Tab; label: string; emoji: string }[] = [
   { id: 'chat',      label: 'AI Assistant',        emoji: '💬' },
   { id: 'explore',   label: 'Explore Benefits',    emoji: '🔍' },
   { id: 'community', label: 'Community Resources', emoji: '🏘️' },
-  { id: 'dashboard', label: 'Dashboard',           emoji: '📊' },
 ];
 
 interface Topic {
@@ -445,12 +443,7 @@ function App() {
         </main>
       )}
 
-      {activeTab === 'dashboard' && (
-        <main className="tab-panel tab-panel--scroll">
-          <Dashboard />
-        </main>
-      )}
-    </div>
+     </div>
   );
 }
 
