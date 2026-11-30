@@ -1,5 +1,7 @@
 # Smart Citizen Service Agent
 
+> An AI virtual assistant built with **FastAPI**, **LangGraph**, and **React** — a submission for the IBM SkillsBuild AI Experiential Learning lab.
+
 ---
 
 ## The Problem
