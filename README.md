@@ -1,14 +1,13 @@
 # Smart Citizen Service Agent
 
-> An AI virtual assistant built with **FastAPI**, **LangGraph**, and **React** — a submission for the IBM SkillsBuild AI Experiential Learning lab.
+> A smart agent that helps citizens navigate government services, answer questions about food, housing, and unemployment assistance, and submit requests or complaints, built with **FastAPI**, **LangGraph**, and **React**
+> Submission for the IBM SkillsBuild AI Experiential Learning lab with IBM Bob.
 
 ---
 
 ## The Problem
 
-Millions of Americans struggle to access government benefits they're entitled to — programs like SNAP (food assistance), Unemployment Insurance, and Section 8 housing. The process is fragmented across dozens of agencies, buried in jargon-heavy websites, and requires citizens to know the right questions to ask before they can even get started.
-
-This matters because a missed benefit isn't just an inconvenience — it can mean food insecurity, housing instability, or financial ruin. Studies show that billions of dollars in eligible benefits go unclaimed each year simply because people don't know they qualify or don't know how to apply.
+Millions of Americans struggle to access government benefits they're entitled to, programs like SNAP (food assistance), Unemployment Insurance, and Section 8 housing. The process is fragmented across dozens of agencies, buried in jargon-heavy websites, and requires citizens to know the right questions to ask before they can even get started. Paperwork to get access to these welfare programs is often lenthy, this agent help eligible citizens to cutshort the time spent on navigating to the correct resources.
 
 ---
 
@@ -35,8 +34,6 @@ The citizen describes their situation (income, household size, work history), an
 1. Checks eligibility across SNAP, Unemployment Insurance, and Section 8 housing in real time
 2. Explains the results in simple, actionable language
 3. Suggests follow-up questions to uncover additional assistance
-
-The agent uses a **ReAct (Reason + Act)** loop — it reasons about what the citizen needs, calls the right eligibility tools, then synthesizes the results into a clear, compassionate response. Conversational memory keeps context across the session so citizens don't have to repeat themselves.
 
 ---
 
@@ -89,13 +86,13 @@ The agent uses a **ReAct (Reason + Act)** loop — it reasons about what the cit
 ### Prerequisites
 - Python 3.11+
 - Node.js 18+
-- OpenAI API key
+- API key
 
 ### Backend
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env   # add your OPENAI_API_KEY
+cp .env.example .env   # add your API_KEY
 python run.py          # → http://localhost:8000
 ```
 
