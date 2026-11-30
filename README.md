@@ -1,7 +1,7 @@
 # 🏛️ Smart Citizen Service Agent
 
-> An Agentic AI virtual assistant that helps citizens navigate U.S. government
-> benefits and welfare programs — built with **FastAPI**, **LangGraph**, and **React**.
+An AI virtual assistant that helps citizens navigate government services, answer questions about food, housing, and unemployment assistance, and submit requests or complaints, built with **FastAPI**, **LangGraph**, and **React**.
+A submission for the IBM SkillsBuild AI Experiential Learning lab with IBM Bob
 
 ---
 
@@ -9,13 +9,13 @@
 
 | Feature | Description |
 |---|---|
-| 🤖 **LangGraph ReAct Agent** | Multi-step reasoning with tool-calling loop |
+| 🤖 **LangGraph Rect Agent** | Multi-step reasoning with tool-calling loop |
 | 🍽️ **SNAP Eligibility Check** | Food assistance based on FPL thresholds |
 | 💼 **Unemployment Insurance** | UI eligibility based on work history & separation reason |
 | 🏠 **Section 8 / Housing Voucher** | Housing assistance based on AMI thresholds |
 | 💬 **Conversational Memory** | Context maintained across a session |
 | ⚡ **Suggested Follow-ups** | Dynamically generated contextual action chips |
-| 📱 **Responsive Chat UI** | Clean, accessible React interface |
+| 📱 **Responsive Chatbox UI** | Clean, accessible React interface |
 
 ---
 
