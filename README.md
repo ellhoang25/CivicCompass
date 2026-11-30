@@ -1,6 +1,6 @@
 # Smart Citizen Service Agent
 
-<br> A smart agent that helps citizens navigate government services, answer questions about food, housing, and unemployment assistance, and submit requests or complaints, built with **FastAPI**, **LangGraph**, and **React** 
+<br> A smart agent that helps citizens navigate government services, answer questions about food, housing, and unemployment assistance, and submit requests or complaints, built with **FastAPI**, **LangGraph**, and **Typescript** 
 <br> **_Submission for the IBM SkillsBuild AI Experiential Learning lab with IBM Bob._**
 
 ---
