@@ -1,4 +1,4 @@
-# Smart Citizen Service Agent
+# Civic Compass
 
 <br> A smart agent that helps citizens navigate government services, answer questions about food, housing, and unemployment assistance, and submit requests or complaints, built with **FastAPI**, **LangGraph**, and **Typescript** 
 <br> **_Submission for the IBM SkillsBuild AI Experiential Learning lab with IBM Bob._**
@@ -7,7 +7,7 @@
 
 ## The Problem
 
-Millions of Americans struggle to access government benefits they're entitled to, programs like SNAP (food assistance), Unemployment Insurance, and Section 8 housing. The process is fragmented across dozens of agencies, buried in jargon-heavy websites, and requires citizens to know the right questions to ask before they can even get started. Paperwork to get access to these welfare programs is often lenthy, this agent help eligible citizens to cutshort the time spent on navigating to the correct resources.
+Millions of Americans struggle to access government benefits they're entitled to due to the "administrative burden", programs like SNAP (food assistance), Unemployment Insurance, and Section 8 housing. The process is fragmented across dozens of agencies, buried in jargon-heavy websites, and requires citizens to know the right questions to ask before they can even get started. Paperwork to get access to these welfare programs is often lenthy, this agent help eligible citizens to cutshort the time spent on navigating to the correct resources.
 
 ---
 
